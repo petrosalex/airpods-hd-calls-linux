@@ -1,0 +1,38 @@
+Subject: [PATCH] Bluetooth: hci_conn: Retry eSCO T2 with retransmission effort 0x01
+
+AirPods Max (A2096) offer HFP codec 256 (AAC-ELD, 64 kHz mono, 60 byte
+frames every 7.5 ms). When it is selected they reject the T2 parameters
+with "Unsupported LMP Parameter Value":
+
+  Max latency: 13, Packet type: 0x0380, Retransmission effort: 0x02
+  -> Status: 0x20
+
+and the kernel falls back to T1, which is accepted with 30 byte packets.
+Every frame is then split over two eSCO packets. The codec has no sync
+word, so the headset stays silent and the received stream may start in
+the middle of a frame.
+
+The same T2 parameters with retransmission effort 0x01 are accepted:
+
+  -> Status: 0x00, Transmission interval: 0x0c, packet length: 60
+
+Try them before falling back to T1. Devices that accept the first set
+of parameters are not affected.
+
+Tested on Intel AX211 (8087:0033) with AirPods Max: audio works in both
+directions, 941 of 941 frames received while playing. mSBC is still set
+up with the first set of parameters.
+---
+ net/bluetooth/hci_conn.c | 1 +
+ 1 file changed, 1 insertion(+)
+
+--- a/net/bluetooth/hci_conn.c
++++ b/net/bluetooth/hci_conn.c
+@@ -64,6 +64,7 @@
+ 
+ static const struct sco_param esco_param_msbc[] = {
+ 	{ EDR_ESCO_MASK & ~ESCO_2EV3, 0x000d,	0x02 }, /* T2 */
++	{ EDR_ESCO_MASK & ~ESCO_2EV3, 0x000d,	0x01 }, /* T2, less retransmission */
+ 	{ EDR_ESCO_MASK | ESCO_EV3,   0x0008,	0x02 }, /* T1 */
+ };
+ 
