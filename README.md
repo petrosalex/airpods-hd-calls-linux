@@ -11,7 +11,7 @@ to stereo AAC.
 | | |
 |---|---|
 | Works | AirPods Max with Lightning (A2096, H1), a real call, both directions |
-| Partly tested | AirPods Pro 2 (A2698): microphone works, playback is still being checked |
+| Not needed | AirPods Pro 2 (A2698) and other H2 models, see below |
 | Tested on | Ubuntu 26.04, kernel 7.0.0-48, PipeWire 1.6.2, WirePlumber 0.5.13, Intel AX211 |
 
 Other AirPods may work if they offer codec 256. Reconnect them while this runs, and look for `256` in the list:
@@ -19,6 +19,11 @@ Other AirPods may work if they offer codec 256. Reconnect them while this runs, 
 ```sh
 sudo btmon | grep --line-buffered -a 'AT+BAC'
 ```
+
+**If your AirPods have the H2 chip, you do not need this.** They can send the microphone over Apple's own channel while music stays in
+stereo AAC. [MagicPods](https://github.com/steam3d/MagicPodsCore) does it on Linux, look for the high-resolution microphone. It was
+checked here with AirPods Pro 2. With firmware from 2023 the microphone stayed silent, and after updating them through an iPhone it
+worked. The H1 chip in AirPods Max does not answer on that channel.
 
 **Playback is mono during a call.** That is how this codec works. Stereo returns when the call ends.
 
